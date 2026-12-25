@@ -55,6 +55,8 @@ hyperclix push 文件…  # 扫→连→发，一步到位
 ```
 
 其它命令：`discover [ip]` / `connect <ip> [port]` / `send <文件>…` / `logs [n]` / `start|stop|restart`。
+`push` 在没有已连设备时会先扫局域网——**手机端小米互传要开着**才扫得到（扫不到就手动
+`connect <手机 ip> [port]`，端口看手机 mDNS 或上次的值，常见 5xxxx）。
 CLI 从 `~/.config/hyperclix/config.json` 读 `device_name`，没写就用主机名；
 `preferred_lan_ip` 只作兜底，正常靠 `ip route` 自己算。
 
