@@ -3,7 +3,7 @@
 use super::dbus_err;
 use crate::state::{ConnectGuard, ConnectOrigin, HyperClixDaemon, wait_cancelled};
 use hyperclix_core::{
-    Account, ConnectOptions, DeviceProfile, LinkKind, Session,
+    Account, ConnectOptions, DeviceProfile, LinkKind, Session, WifiCapabilities,
     discovery::{self, DeviceEndpoint},
     proximity::{BleDevice, NearbyOptions, NearbyScanner, UpgradeClient, UpgradeTarget},
 };
@@ -990,9 +990,16 @@ pub(crate) fn find_matching_lan_endpoint<'a>(
 }
 
 fn connect_options(name: &str, upgrader: Option<&UpgradeClient>) -> ConnectOptions {
+    // HyperOS CN requires `PhysicalSync.wifi_proto` even for plain LAN sessions; without it
+    // the phone closes `pcmanager:miLyraShareTransfer` with reason 36018 right after auth.
+    let wifi_capabilities = Some(
+        upgrader
+            .map(UpgradeClient::capabilities)
+            .unwrap_or_else(WifiCapabilities::pc_share),
+    );
     ConnectOptions {
         device_name: name.to_owned(),
-        wifi_capabilities: upgrader.map(UpgradeClient::capabilities),
+        wifi_capabilities,
         p2p_device_address: upgrader.map(|u| u.address().to_owned()),
         ..Default::default()
     }

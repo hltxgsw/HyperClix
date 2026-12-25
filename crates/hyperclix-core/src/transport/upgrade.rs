@@ -152,6 +152,20 @@ impl WifiCapabilities {
         }
     }
 
+    /// Capability flags matching the official Xiaomi PC client (`0x0060_1840`, including
+    /// `SUPPORT_GO`). HyperOS CN refuses to send `ServiceRequest` on
+    /// `pcmanager:miLyraShareTransfer` unless `PhysicalSync` carries this declaration
+    /// (`LogicalClose(36018)` right after auth).
+    pub const fn pc_share() -> Self {
+        Self {
+            flags: Self::SUPPORT_P2P_STATION_COEXIST
+                | Self::SUPPORT_P2P
+                | Self::SUPPORT_BAND_5G
+                | Self::SUPPORT_GO
+                | Self::SUPPORT_GC,
+        }
+    }
+
     /// Reports whether these capability flags permit the P2P GC role.
     pub(crate) const fn supports_gc(self) -> bool {
         let has_gc = (self.flags & Self::SUPPORT_GC) != 0;

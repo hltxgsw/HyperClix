@@ -185,6 +185,12 @@ impl PhysicalActor {
                 .options
                 .wifi_capabilities
                 .is_some_and(crate::WifiCapabilities::supports_gc)
+                && self
+                    .session
+                    .inner
+                    .options
+                    .p2p_device_address
+                    .is_some()
             {
                 // Reply with an accepted `ServiceResponse` carrying a GC-only `ServerQuery`
                 // so the phone starts its own P2P GO while Linux joins as GC.
