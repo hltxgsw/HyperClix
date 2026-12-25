@@ -3,6 +3,16 @@
 只装 `hyperclixd` 一个进程，不装桌面 UI、不装 `hyperclix-p2pd`、不动 polkit / NetworkManager。
 面向「NAS 上常驻，把文件推到手机」这个用法。
 
+**这个版本有什么、没什么：**
+
+| | |
+|---|---|
+| ✅ 有 | 小米互传文件推送（`hyperclix push <文件>`，走 LAN / MiExpress TCP）|
+| ✅ 有 | 扫码登录、mDNS 发现手机、多个手机连接 |
+| ❌ 没有 | 手机主屏镜像 / 独立应用窗口 / 应用接力（那是上游桌面版的功能，NAS 版不带 GUI）|
+| ❌ 没有 | 剪贴板同步、跨设备通话、来电通知（配置里全关，代码也不编桌面那套）|
+| ❌ 没有 | 手机 → NAS 的接收（见 §6，HyperOS CN 要 Wi-Fi 直连才做媒体关联）|
+
 ## 1. 依赖
 
 | 需要 | 版本 | 说明 |
@@ -20,7 +30,20 @@ sudo apt-get install -y protobuf-compiler pkg-config
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # 若还没有 rust
 ```
 
-## 2. 编译
+## 2. 编译（或直接用预编译包）
+
+**不想编译**：到 Release 页下 `hyperclixd-linux-x86_64-*.tar.gz`，解压后直接跳到 §3，把包里的
+`hyperclixd` 当参数传给安装脚本即可（包内含 `hyperclixd`、`hyperclix` CLI、`install-nas.sh`、本说明）：
+
+```bash
+tar xzf hyperclixd-linux-x86_64-v1.0.0-nas.1.tar.gz
+cd hyperclixd-linux-x86_64-v1.0.0-nas.1
+./install-nas.sh ./hyperclixd
+```
+
+需要 glibc ≥ 2.34（Debian 12 / Ubuntu 22.04 起）、`libssl3`、`libcrypto3`。
+
+**自己编译**：
 
 ```bash
 cargo build --release -p hyperclixd --locked
