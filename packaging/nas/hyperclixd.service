@@ -1,0 +1,14 @@
+[Unit]
+Description=HyperClix daemon (Xiaomi MiShare LAN file transfer for NAS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/vol1/1000/nuonuo/项目/hyperclix-work
+ExecStart=/vol1/1000/nuonuo/项目/hyperclix-work/target/release/hyperclixd
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
