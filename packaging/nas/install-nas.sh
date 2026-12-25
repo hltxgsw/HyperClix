@@ -13,7 +13,10 @@ CONF="$CONF_DIR/config.json"
 
 BIN="${1:-}"
 if [[ -z "$BIN" ]]; then
-    for cand in "$REPO/target/release/hyperclixd" "$(command -v hyperclixd || true)"; do
+    for cand in "$REPO/target/release/hyperclixd" \
+                "${CARGO_TARGET_DIR:+$CARGO_TARGET_DIR/release/hyperclixd}" \
+                "$REPO/../target/release/hyperclixd" \
+                "$(command -v hyperclixd || true)"; do
         [[ -n "$cand" && -x "$cand" ]] && BIN="$cand" && break
     done
 fi
