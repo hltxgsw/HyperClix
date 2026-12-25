@@ -22,8 +22,8 @@ IFACE = "xyz.zeroform.HyperClix.Daemon"
 LOG_DIR = os.path.expanduser("~/.local/state/hyperclix/logs")
 
 
-def call(method, signature=None, *args):
-    cmd = ["busctl", "--user", "call", DEST, PATH, IFACE, method]
+def call_raw(method, signature=None, *args):
+    cmd = ["busctl", "--user", "--json=short", "call", DEST, PATH, IFACE, method]
     if signature:
         cmd.append(signature)
     cmd += [str(a) for a in args]
@@ -31,15 +31,12 @@ def call(method, signature=None, *args):
     if r.returncode != 0:
         err = (r.stderr or r.stdout).strip()
         raise SystemExit(f"busctl {method} 失败: {err}")
-    return r.stdout.strip()
+    return json.loads(r.stdout).get("data") or []
 
 
 def call_str(method, signature=None, *args):
-    out = call(method, signature, *args)
-    # busctl 输出形如: s "json..."  /  as 3 "a" "b"
-    if out.startswith("s "):
-        return json.loads(out[2:])
-    return out
+    data = call_raw(method, signature, *args)
+    return data[0] if data else ""
 
 
 def local_ip_for(peer_ip):
@@ -79,9 +76,8 @@ def cmd_status(_):
 
 def cmd_discover(argv):
     ip = argv[0] if argv else local_ip_for("192.168.31.1")
-    out = call("DiscoverLan", "st", ip, "6")
-    if out.startswith("s "):
-        items = json.loads(out[2:])
+    items = json.loads(call_str("DiscoverLan", "st", ip, "6") or "[]")
+    if True:
         for it in items:
             print(f"  {it.get('name')}  {it.get('ip')}:{it.get('port')}  type={it.get('device_type')}")
         if not items:
@@ -112,8 +108,8 @@ def cmd_send(argv):
     for f in files:
         if not os.path.exists(f):
             raise SystemExit(f"文件不存在: {f}")
-    out = call("SendFiles", "sas", dev, str(len(files)), *files)
-    print("transfer:", out.split()[-1] if out else "?")
+    tid = call_str("SendFiles", "sas", dev, str(len(files)), *files)
+    print("transfer:", tid)
     return 0
 
 
